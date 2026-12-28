@@ -32,7 +32,7 @@ for(const s of S)for(const rs of[[],...T.map(x=>[x]),['gluten','lacteos'],['vege
   const f=[p[0],p[2]].filter(x=>x!=null),pf=Motor.planear(c,99,f);ok(f.every(x=>pf.includes(x)),'fijas');
   const nu=Motor.planear({...c,nunca:[p[0]]},7);ok(!nu||!nu.includes(p[0]),'nunca');
   ok(new Set(p).size===p.length,'repite');if(p.length<6)console.log('solo',p.length,'noches:',s,rs+'','horno',horno);
-  for(const id of p){const r=RECETAS[id];for(const x of rs)for(const k in r.ing)ok(!CONTIENE[x].includes(k),x+' '+r.nombre);ok(horno||r.eq!=='horno','horno')}}
+  for(const id of p){const r=RECETAS[id];for(const x of rs)for(const k in r.ing)ok(!CONTIENE[x].includes(k),x+' '+r.nombre);for(const x of rs)for(const k of r.aparte)ok(!(APARTE_CONTIENE[x]||[]).includes(k),x+' aparte '+r.nombre);ok(!r.fuera&&(r.fuente||r.respaldo||r.id===153),'sin fuente '+r.nombre);ok(horno||r.eq!=='horno','horno')}}
 // con calor: nada de guisos ni polenta mientras haya con qué reemplazarlos
 for(const s of S)for(const rs of[[],...T.map(x=>[x]),['vegetariano','gluten'],['vegano','gluten']]){const c={...base,super:s,restr:rs,clima:'calor',gustos:['clasico'],presupuesto:150000},p=Motor.planear(c,3)||[],h=Motor.posibles(c).filter(r=>!Motor.pesada(r.id,c)).length,f=p.filter(i=>Motor.pesada(i,c)).length;
   ok(f<=Math.max(0,6-h),'pesada con calor '+s+' '+rs);if(h<6)console.log('pocas para el calor',s,rs+'',h)}

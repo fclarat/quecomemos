@@ -16,9 +16,11 @@ function calcular(L,need){
     L.forEach(function(b,j){if(j===i)return;for(var n=1;n<na;n++){var m=Math.ceil((need-n*a[0])/b[0]-1e-9);if(m>0)ver(n*a[1]+m*b[1],[[a,n],[b,m]])}})});
   return best}
 function porciones(c){return(c.adultos+c.chicos*.6)*(c.vianda?2:1)}
-function vetados(c){var v={};c.restr.concat(c.alergia||[],c.dieta||[]).forEach(function(r){CONTIENE[r].forEach(function(i){v[i]=1})});c.noGusta.forEach(function(i){v[i]=1});return v}
+function vetados(c){var v={};c.restr.concat(c.alergia||[],c.dieta||[]).forEach(function(r){CONTIENE[r].concat(APARTE_CONTIENE[r]||[]).forEach(function(i){v[i]=1})});c.noGusta.forEach(function(i){v[i]=1});return v}
 function posibles(c){var v=vetados(c),P=PRECIOS.super[c.super];
-  return RECETAS.filter(function(r){return!r.fuera&&(c.horno||r.eq!=='horno')&&r.min<=c.minutos&&(c.nunca||[]).indexOf(r.id)<0&&Object.keys(r.ing).every(function(i){return!v[i]&&(P[i]||c.tengo.indexOf(i)>=0)})})}
+  var L=RECETAS.filter(function(r){return!r.fuera&&(c.horno||r.eq!=='horno')&&(c.minutos>=75||r.min<=c.minutos)&&r.aparte.every(function(x){return!v[x]})&&(c.nunca||[]).indexOf(r.id)<0&&Object.keys(r.ing).every(function(i){return!v[i]&&(P[i]||c.tengo.indexOf(i)>=0)})});
+  // las de respaldo entran solo si no alcanzan las cenas de verdad
+  return L.filter(function(r){return!r.respaldo&&!pesada(r.id,c)}).length>=10?L.filter(function(r){return!r.respaldo}):L}
 function lista(ids,c,s){
   s=s||c.super;var n={},p=porciones(c),out=[],total=0,faltan=[];
   ids.forEach(function(id){var g=RECETAS[id].ing;for(var k in g)n[k]=(n[k]||0)+g[k]*p});
