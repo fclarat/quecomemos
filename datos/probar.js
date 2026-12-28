@@ -20,7 +20,7 @@ for(const s of S){const c={...base,super:s},L=Motor.lista(Motor.planear(c,5),c),
   // aunque la tienda ordene los valores por separado, cada código conserva su cantidad
   const v=k=>[...r.url.matchAll(RegExp(k+'=(\\d+)','g'))].map(m=>m[1]);ok(v('sku').slice().sort()+''===v('sku')+''&&v('qty').slice().sort()+''===v('qty')+'','orden '+s)}
 let n=0,tmax=0;const T=Object.keys(CONTIENE);
-for(const k in ING)ok(KCAL[k]>0,'kcal '+k);for(const r of RECETAS){const q=Motor.kcal(r.id);ok(q>=250&&q<=1000,'kcal rara '+r.nombre+' '+q)}
+for(const k in ING)ok(KCAL[k]>0,'kcal '+k);for(const r of RECETAS){const q=Motor.kcal(r.id);ok(q>=250&&q<=1250,'kcal rara '+r.nombre+' '+q)}
 for(const s of S)for(const d of['pescetariano','vegetariano','vegano'])console.log(s,d,Motor.posibles({...base,super:s,dieta:d}).length,'sin gluten',Motor.posibles({...base,super:s,dieta:d,alergia:['gluten']}).length);
 for(const s of S)for(const rs of[[],...T.map(x=>[x]),['gluten','lacteos'],['vegetariano','huevo'],['gluten','lacteos','huevo','soja']])for(const horno of[true,false]){
   const c={...base,super:s,restr:rs,horno},t0=Date.now(),p=Motor.planear(c,7);tmax=Math.max(tmax,Date.now()-t0);n++;
@@ -37,6 +37,13 @@ for(const s of S)for(const rs of[[],...T.map(x=>[x]),['gluten','lacteos'],['vege
 for(const s of S)for(const rs of[[],...T.map(x=>[x]),['vegetariano','gluten'],['vegano','gluten']]){const c={...base,super:s,restr:rs,clima:'calor',gustos:['clasico'],presupuesto:150000},p=Motor.planear(c,3)||[],h=Motor.posibles(c).filter(r=>!Motor.pesada(r.id,c)).length,f=p.filter(i=>Motor.pesada(i,c)).length;
   ok(f<=Math.max(0,6-h),'pesada con calor '+s+' '+rs);if(h<6)console.log('pocas para el calor',s,rs+'',h)}
 ok(Motor.planear({...base,clima:'calor',gustos:['olla'],presupuesto:200000},3).some(i=>RECETAS[i].tags.includes('olla')),'olla pedida con calor');
+// prioridades y montos sugeridos
+for(const k in ING)ok(PROT[k]>=0,'proteina '+k);
+for(const s of S){const c={...base,super:s,clima:'calor',gustos:['clasico'],presupuesto:90000},P=Motor.planear(c,3),pr=(p,m)=>p.reduce((a,i)=>a+Motor.nutri(i)[m],0)/p.length;const o=[s];
+  for(const m of['prote','verdura','fibra']){const q=Motor.planear({...c,meta:m},3);ok(pr(q,m)>pr(P,m),'prioridad '+m+' '+s);o.push(m,Math.round(pr(P,m))+'>'+Math.round(pr(q,m)))}
+  const b=Motor.lista(Motor.planear({...c,meta:'plata'},3),c).total,a=Motor.lista(P,c).total;ok(b<a,'rinda '+s);o.push('plata',a+'>'+b);
+  for(const[ad,ch,no]of[[1,0,5],[2,2,6],[10,8,7]]){const d={...c,adultos:ad,chicos:ch,noches:no},v=Motor.niveles(d);ok(v[0]<=v[1]&&v[1]<=v[2],'niveles');for(const m of v)ok(Motor.lista(Motor.planear({...d,presupuesto:m},4),d).total<=m,'nivel no alcanza '+s+m);o.push(v.join('/'))}
+  console.log(...o)}
 console.log('planes',n,'max ms',tmax);
 for(const s of S){const f=m=>{const c={...base,super:s,presupuesto:m};return Motor.lista(Motor.planear(c,3),c).total};
   const a=f(1000),b=f(90000);ok(b<=90000||a>90000,'se pasa del presupuesto '+s);

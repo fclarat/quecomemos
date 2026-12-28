@@ -29,6 +29,18 @@ function costos(ids,c,L){var p=porciones(c);L=L||lista(ids,c);
   return ids.map(function(id){var g=RECETAS[id].ing,t=0;L.items.forEach(function(x){if(g[x.k])t+=x.total*g[x.k]*p/x.need});return t})}
 // Calorías aproximadas de una porción de adulto.
 function kcal(id){var g=RECETAS[id].ing,t=0;for(var k in g)t+=g[k]*KCAL[k]/(ING[k][1]==='un'?1:100);return Math.round(t/10)*10}
+// Gramos de proteína, fibra y verdura de una porción de adulto (aproximados).
+function nutri(id){var g=RECETAS[id].ing,o={prote:0,fibra:0,verdura:0};for(var k in g){var u=ING[k][1]==='un'?1:.01;o.prote+=g[k]*(PROT[k]||0)*u;o.fibra+=g[k]*(FIBRA[k]||0)*u;o.verdura+=g[k]*(VERDURA[k]||0)}
+  for(k in o)o[k]=Math.round(o[k]);return o}
+// Lo que se prioriza: suma o resta según cuánto tiene la receta.
+var META={prote:[24,5],fibra:[6,1.2],verdura:[150,50]};
+function prioridad(id,c){var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
+// Tres montos según los precios de hoy: lo justo, normal y con más carne.
+var mn=new Map();
+function niveles(c){var k=JSON.stringify([c.super,c.adultos,c.chicos,c.noches,c.vianda,c.horno,c.minutos,c.gustos,c.restr,c.alergia,c.dieta,c.noGusta,c.tengo,c.nunca,clima(c)]),r=mn.get(k);if(r)return r;
+  function f(m,s){var d={};for(var x in c)d[x]=c[x];d.presupuesto=m;d.meta='';var p=planear(d,s||3);return p?lista(p,d).total:0}
+  var a=Math.max(f(1000),f(1000,4),f(1000,5),f(1000,6))*1.4,z=Math.max(a,f(9e6)*1.1),mil=function(x){return Math.max(1000,Math.ceil(x/1000)*1000)};
+  r=[mil(a),mil(a+(z-a)*.55),mil(z)];mn.set(k,r);return r}
 function rng(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // Clima: el que eligió la persona o, si no eligió, el del mes en Argentina.
 function clima(c){if(c.clima)return c.clima;var m=new Date().getMonth()+1;return m>=11||m<=3?'calor':m>=5&&m<=9?'frio':'templado'}
@@ -37,8 +49,8 @@ function pesada(id,c){var T=RECETAS[id].tags;return clima(c)==='calor'&&T.indexO
 function gusto(id,c){var r=RECETAS[id],T=r.tags,k=clima(c),s=(c.fav||[]).indexOf(id)>=0?4:0;T.forEach(function(t){if(c.gustos.indexOf(t)>=0)s+=3});
   if(k==='calor')s+=pesada(id,c)?-15:T.indexOf('calor')>=0?1.5:r.eq==='horno'?-1.5:0; // con calor, menos horno
   if(k==='frio')s+=T.indexOf('frio')>=0?1.5:T.indexOf('calor')>=0?-4:0;
-  return s}
-function plata(costo,c){return-2*costo/c.presupuesto-(costo>c.presupuesto?100+400*(costo/c.presupuesto-1):0)}
+  return s+prioridad(id,c)}
+function plata(costo,c){return-(c.meta==='plata'?25:2)*costo/c.presupuesto-(costo>c.presupuesto?100+400*(costo/c.presupuesto-1):0)}
 function puntaje(ids,c,costo){
   var s=plata(costo,c),pr={},ba={};
   ids.forEach(function(id){var r=RECETAS[id];s+=gusto(id,c);pr[r.prot]=(pr[r.prot]||0)+1;ba[r.base]=(ba[r.base]||0)+1});
@@ -57,7 +69,7 @@ function planear(c,semilla,fijos){
   var pun=P.map(function(r){return gusto(r.id,c)+R()*2.5}),pr=indice(P.map(function(r){return r.prot})),ba=indice(P.map(function(r){return r.base}));
   var K=ks.length,need=new Float64Array(K),cos=new Float64Array(K),d=new Float64Array(K),cp=new Int16Array(P.length+1),cb=new Int16Array(P.length+1);
   function precio(k,n){return n<1e-6?0:comprar(c.super,ks[k],n).total}
-  for(var v=0;v<4;v++){
+  for(var v=0;v<4||v<20&&best.total>c.presupuesto;v++){ // si no entra en la plata, sigue probando
     var pool=P.map(function(_,i){return i}).filter(function(i){return fijos.indexOf(i)<0});
     for(var i=pool.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),x=pool[i];pool[i]=pool[j];pool[j]=x}
     var cur=fijos.concat(pool.slice(0,N-fijos.length)),en=new Uint8Array(P.length),total=0,ps=0;
@@ -106,4 +118,4 @@ function carrito(L,dominio,salvo){
   q.sort(function(a,b){return a[0]<b[0]?-1:1});
   return{url:q.length?'https://'+dominio+'/checkout/cart/add?'+q.map(function(a,i){return'sku='+a[0]+'&qty='+'0'.repeat(q.length-1-i)+a[1]+'&seller=1'}).join('&')+'&sc=1':'',n:q.length,sin:sin}}
 function comparar(ids,c){return Object.keys(PRECIOS.super).map(function(s){var l=lista(ids,c,s);return{s:s,total:l.total,faltan:l.faltan}})}
-return{clima:clima,pesada:pesada,kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();
+return{nutri:nutri,niveles:niveles,clima:clima,pesada:pesada,kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();
