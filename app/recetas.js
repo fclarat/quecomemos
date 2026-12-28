@@ -248,6 +248,8 @@ D={'Tortilla de papas':['LM Neuquén',L+'receta-probaste-la-tortilla-papas-dona-
 'Canelones de verdura':['Perfil',R],'Canelones de humita':['Perfil',R],'Canelones de pollo y jamón':['Perfil',R],
 'Pastel de fuente criollo':['Aire de Santa Fe',V+'espectaculos/como-hacer-pastel-fuente-criollo-la-receta-perfecta-dona-petrona-n517692']};
 for(o in D)F[o]=D[o];
+// No son una cena: no se ofrecen mas. Quedan en la lista porque los links compartidos usan la posicion.
+['Tostados de jamón y queso con ensalada','Pionono de jamón y queso','Quesadillas de jamón y queso','Gazpacho con tostadas y huevo','Ensalada de papa y repollo con salchichas','Panchos con papas al horno','Papas y zapallitos a la plancha con criolla','Ensalada de papa, huevo y remolacha','Fideos fríos con verduras','Arroz con huevo y arvejas','Ensalada de arroz con jamón y queso','Fideos con salsa de lentejas'].forEach(function(n){var r=RECETAS.filter(function(x){return x.nombre===n})[0];if(!r)throw Error('fuera sin receta: '+n);r.fuera=true});
 // menus tematicos de las recetas viejas (las nuevas ya traen la etiqueta)
 var TE={parrilla:[52,56,57,58,64,70],finde:[17,19,20,25,26,40,52,53,66,67,68,69,82],bodegon:[4,10,11,27,28,37,53,54,55,59,61,67,80,81,88,94,95,96]};
 for(var t in TE)TE[t].forEach(function(i){RECETAS[i].tags.push(t)});

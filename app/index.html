@@ -158,7 +158,9 @@ function limpiar(d){if(!d||!d.c||!SUP[d.c.super]||!Array.isArray(d.ids))return n
  return{...st,...d,c,ids:re(d.ids),fijos:re(d.fijos),ok:Array.isArray(d.ok)?d.ok:[],dia:Math.abs(d.dia|0)%7,hecho:d.hecho!==false,paso:d.hecho===false?Math.min(6,Math.max(0,d.paso|0)):-1}}
 // Aparte de las respuestas se guarda el último menú terminado, para volver a él desde la primera pregunta.
 function guardar(){try{const s=JSON.stringify(st);localStorage.setItem(KEY,s);if(st.hecho&&st.ids.length)localStorage.setItem(KEY+'_m',s)}catch(e){}}
-function ultimo(){try{return limpiar(JSON.parse(localStorage.getItem(KEY+'_m')))}catch(e){return null}}
+// un menú guardado con recetas que ya no se ofrecen: se cambian solo esas noches
+function sanear(g){if(g){const q=g.ids.filter(i=>!RECETAS[i].fuera);if(q.length<g.ids.length){g.fijos=g.fijos.filter(i=>q.includes(i));g.ids=Motor.planear(g.c,g.seed,q)||[]}}return g}
+function ultimo(){try{return sanear(limpiar(JSON.parse(localStorage.getItem(KEY+'_m'))))}catch(e){return null}}
 function foto(){atras.push(JSON.stringify(st));if(atras.length>30)atras.shift()}
 function armar(){if(st.c.auto)st.c.presupuesto=Motor.niveles(st.c)[1];st.dia=(new Date().getDay()+6)%7;st.ids=Motor.planear(st.c,st.seed,st.fijos)||[];st.fijos=st.fijos.filter(i=>st.ids.includes(i));st.ok=[];pintar()}
 const cant=(q,u)=>u==='un'?miles(q)+(q===1?'\u00a0unidad':'\u00a0unidades'):q>=1000?(q/1000).toLocaleString('es-AR',{maximumFractionDigits:2})+(u==='g'?'\u00a0kg':'\u00a0l'):miles(q)+'\u00a0'+u;
@@ -293,7 +295,7 @@ async function cero(){if(!confirm('¿Borro todo y empezamos de cero? Se pierden 
 function deLink(){const m=/^#m-([a-z]+)-(\d+)-(\d+)-(\d+)-([01])-([0-6]{1,8})-([\d_]+|x)-([\d_]+)$/.exec(location.hash);if(!m||!SUP[m[1]])return null;const num=s=>s==='x'?[]:s.split('_').map(Number),ids=num(m[8]).slice(0,7);
  return limpiar({...st,c:{...st.c,super:m[1],presupuesto:+m[2],auto:false,adultos:+m[3],chicos:+m[4],vianda:m[5]==='1',noches:ids.length,dias:[...m[6].slice(1)].map(Number),gustos:[],tengo:num(m[7]).map(i=>Object.keys(ING)[i])},ids,fijos:[],ok:[],dia:+m[6][0],hecho:true})}
 async function copiar(t,bien){try{await navigator.clipboard.writeText(t);$('msg').textContent=bien}catch(e){$('msg').textContent='No se pudo copiar desde acá. Abrí la página en el navegador y probá de nuevo.'}setTimeout(()=>$('msg').textContent='',4000)}
-function start(d){let g=limpiar(d);if(!g)try{g=limpiar(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function start(d){let g=limpiar(d);if(!g)try{g=sanear(limpiar(JSON.parse(localStorage.getItem(KEY))))}catch(e){}
  if(g)st=g;const l=deLink();if(l?.ids.length){if(g)atras.push(JSON.stringify(st));st=l;history.replaceState(null,'',location.pathname);pintar()}
  else{const p=history.state?.p; // al entrar, siempre la primera pregunta; al recargar, donde estaba
   if(g&&st.hecho)guardar();

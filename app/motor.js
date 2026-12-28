@@ -18,7 +18,7 @@ function calcular(L,need){
 function porciones(c){return(c.adultos+c.chicos*.6)*(c.vianda?2:1)}
 function vetados(c){var v={};c.restr.concat(c.alergia||[],c.dieta||[]).forEach(function(r){CONTIENE[r].forEach(function(i){v[i]=1})});c.noGusta.forEach(function(i){v[i]=1});return v}
 function posibles(c){var v=vetados(c),P=PRECIOS.super[c.super];
-  return RECETAS.filter(function(r){return(c.horno||r.eq!=='horno')&&r.min<=c.minutos&&(c.nunca||[]).indexOf(r.id)<0&&Object.keys(r.ing).every(function(i){return!v[i]&&(P[i]||c.tengo.indexOf(i)>=0)})})}
+  return RECETAS.filter(function(r){return!r.fuera&&(c.horno||r.eq!=='horno')&&r.min<=c.minutos&&(c.nunca||[]).indexOf(r.id)<0&&Object.keys(r.ing).every(function(i){return!v[i]&&(P[i]||c.tengo.indexOf(i)>=0)})})}
 function lista(ids,c,s){
   s=s||c.super;var n={},p=porciones(c),out=[],total=0,faltan=[];
   ids.forEach(function(id){var g=RECETAS[id].ing;for(var k in g)n[k]=(n[k]||0)+g[k]*p});
