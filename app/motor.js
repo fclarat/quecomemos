@@ -35,7 +35,7 @@ function nutri(id){var g=RECETAS[id].ing,o={prote:0,fibra:0,verdura:0};for(var k
 // Lo que se prioriza: suma o resta según cuánto tiene la receta.
 // Un tercio de lo que sugieren por día las Guías Alimentarias argentinas en proteína (75 g) y fibra (25 g), y la mitad en verdura (400 g).
 var META={prote:[25,5],fibra:[8,1.2],verdura:[200,50]};
-function prioridad(id,c){if(c.meta==='nutri')return RECETAS[id].nutri?5:0;var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
+function prioridad(id,c){if(c.meta==='nutri'||c.meta==='petrona')return RECETAS[id][c.meta]?5:0;var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
 // Tres montos según los precios de hoy: lo justo, normal y con más carne.
 var mn=new Map();
 function niveles(c){var k=JSON.stringify([c.super,c.adultos,c.chicos,c.noches,c.vianda,c.horno,c.minutos,c.gustos,c.restr,c.alergia,c.dieta,c.noGusta,c.tengo,c.nunca,clima(c)]),r=mn.get(k);if(r)return r;
