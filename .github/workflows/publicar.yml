@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.despliegue.outputs.page_url }}
+      url: ${{ steps.despliegue.outputs.page_url || steps.reintento.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - name: Bajar precios
@@ -38,11 +38,18 @@ jobs:
           git push
       - name: Marcar versión de la app
         run: |
-          V=$(cat app/index.html app/recetas.js app/motor.js app/sw.js | sha1sum | cut -c1-10)
+          V=$(cat app/index.html app/recetas.js app/motor.js app/sw.js app/*.jpg | sha1sum | cut -c1-10)
           sed -i "s/const V='v1'/const V='$V'/" app/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: app
       - id: despliegue
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # A veces GitHub tarda en ver el paquete recién subido: se espera y se prueba otra vez.
+      - if: steps.despliegue.outcome == 'failure'
+        run: sleep 45
+      - id: reintento
+        if: steps.despliegue.outcome == 'failure'
         uses: actions/deploy-pages@v4
