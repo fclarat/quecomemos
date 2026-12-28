@@ -16,7 +16,7 @@ GitHub Pages no se puede usar para un negocio online. Si algún día se cobra al
 1. Crear un repositorio **público** vacío en la cuenta de GitHub que quieras, por ejemplo `quecomemos`.
 2. En Settings > Pages, elegir **Source: GitHub Actions**.
 3. Subir esta carpeta a la rama `main`. Se publica sola en `https://USUARIO.github.io/quecomemos/`.
-4. En Actions, correr a mano "Precios del día y publicación" para confirmar que los súper responden desde los servidores de GitHub. Eso no está probado: si alguno los bloquea, la app sigue con el último precio bueno y muestra su fecha.
+4. En Actions, correr a mano "Precios del día y publicación". El 28/12/2026 los seis súper respondieron desde los servidores de GitHub. Si alguno deja de responder, la app sigue con el último precio bueno y muestra su fecha.
 
 ## Archivos
 
