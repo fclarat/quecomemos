@@ -122,7 +122,7 @@ footer a,#dlg .meta a{color:inherit}#dlg .tit .b{flex:none}
 <section data-vista="0"><h2 tabindex="-1">El menú</h2><div id="autor"></div><ul id="menu"></ul></section>
 <section data-vista="1"><div class="tit"><h2 tabindex="-1">La lista del súper</h2><div class="bot"><button class="b" id="copiar">Copiar para WhatsApp</button><button class="b" id="link" hidden>Copiar link del menú</button></div></div><div id="compra"><a class="go" id="todo" target="_blank" rel="noopener"></a><p class="nota" id="todon"></p></div><p id="msg" aria-live="polite"></p><div id="lista"></div><p class="nota sob" id="sobra"></p></section>
 <section data-vista="2"><h2 tabindex="-1">Este mismo menú en cada súper</h2><div id="barras"></div><p class="nota sob">Tocá uno para comprar ahí. Cuenta los envases que hay que llevar: si un súper vende algo solo en tamaño grande, sale más.</p></section>
-<section data-vista="3"><h2 tabindex="-1">Tus respuestas</h2><p class="meta">Tocá una para cambiarla.</p><div id="resp"></div><button class="b" id="denuevo">Contestar de nuevo</button></section>
+<section data-vista="3"><h2 tabindex="-1">Tus respuestas</h2><p class="meta">Tocá una para cambiarla.</p><div id="resp"></div><div class="bot"><button class="b" id="denuevo">Contestar de nuevo</button><button class="b" id="cero">Empezar de cero</button></div><p class="meta">Empezar de cero borra tus respuestas, favoritas y menús guardados, y trae la última versión.</p></section>
 <button class="go" id="prox"></button></div></main>
 <footer class="band"><div class="in"><p class="nota"><span id="fecha"></span> Son los de cada tienda online, pueden incluir promociones y cambiar según la sucursal. No incluye envío. La sal, los condimentos y la levadura no están contados. El costo por cena es aproximado: reparte cada paquete entre las recetas que lo usan.</p>
 <p class="nota">Si hay celiaquía o alergias, revisá siempre el rótulo: acá se descartan ingredientes que suelen contenerlo, pero no se verifica cada producto. Las calorías son aproximadas. Esta página no tiene relación con los supermercados. Lo que elegís queda guardado solo en este dispositivo.</p>
@@ -132,7 +132,7 @@ footer a,#dlg .meta a{color:inherit}#dlg .tit .b{flex:none}
 <script src="precios.js"></script><script src="recetas.js"></script><script src="motor.js"></script>
 <script>{
 const $=i=>document.getElementById(i),SUP={carrefour:'Carrefour',dia:'DIA',jumbo:'Jumbo',disco:'Disco',vea:'Vea',mas:'ChangoMás'},DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],KEY='quecomemos1',DOM={carrefour:'www.carrefour.com.ar',dia:'diaonline.supermercadosdia.com.ar',mas:'www.masonline.com.ar'}; // Jumbo, Disco y Vea no aceptan links de carrito
-const WEB=self===top&&!window.claude&&location.protocol.startsWith('http'); // página propia, no vista previa
+let recarga=false;const WEB=self===top&&!window.claude&&location.protocol.startsWith('http'); // página propia, no vista previa
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),miles=n=>Math.round(n).toLocaleString('es-AR'),pesos=n=>'$'+miles(n),corto=k=>ING[k][0].replace(' en lata o caja','').replace(' congelada','').replace('Filet de m','M').replace(' de girasol','').replace(' en cubos','');
 const nombres=L=>Object.fromEntries(L.map(k=>[k,corto(k)]));
 const OP={gustos:{clasico:'Bien argentino',chicos:'Que coman los chicos',rapida:'Rápido',liviana:'Liviano',olla:'De olla'},
@@ -250,6 +250,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='sig')return ir(st.hecho||st.paso===6?-1:st.paso+1);
  if(b.id==='ant'&&!st.paso){st={...ultimo(),paso:0};atras=[];return ir(-1)}
  if(b.id==='ant')return history.state?.a===st.paso-1?history.back():ir(st.paso-1);
+ if(b.id==='cero')return void cero();
  if(b.id==='denuevo'){st.hecho=false;return ir(0)}
  conFoco(()=>{
  if('cerrar'in d)$('dlg').close();
@@ -286,6 +287,10 @@ $('plata').addEventListener('blur',()=>{$('plata').value=miles(st.c.presupuesto)
 function texto(){const L=Motor.lista(st.ids,st.c);return'*Menú de la semana*\n'+st.ids.map((id,i)=>nomDia(i)+': '+RECETAS[id].nombre).join('\n')+'\n\n*Lista para '+SUP[st.c.super]+'* ('+pesos(L.total)+')\n'+L.items.map(x=>'- '+ING[x.k][0]+', '+compra(x)+' '+pesos(x.total)).join('\n')+(WEB?'\n\n'+enlace():'')}
 // El menú viaja entero en el link (#m-...): no hace falta base de datos.
 function enlace(){const c=st.c;return location.href.split('#')[0]+'#m-'+[c.super,c.presupuesto,c.adultos,c.chicos,+c.vianda,st.dia+c.dias.join(''),c.tengo.map(k=>Object.keys(ING).indexOf(k)).join('_')||'x',st.ids.join('_')||'x'].join('-')}
+async function cero(){if(!confirm('¿Borro todo y empezamos de cero? Se pierden tus respuestas, favoritas y el menú.'))return;
+ try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'_m')}catch(e){}
+ try{const r=await navigator.serviceWorker?.getRegistration();recarga=true;if(r)await r.unregister();for(const k of await caches.keys())if(k.startsWith('quecomemos-'))await caches.delete(k);await fetch('./',{cache:'reload'})}catch(e){}
+ history.replaceState(null,'',location.pathname);location.reload()}
 function deLink(){const m=/^#m-([a-z]+)-(\d+)-(\d+)-(\d+)-([01])-([0-6]{1,8})-([\d_]+|x)-([\d_]+)$/.exec(location.hash);if(!m||!SUP[m[1]])return null;const num=s=>s==='x'?[]:s.split('_').map(Number),ids=num(m[8]).slice(0,7);
  return limpiar({...st,c:{...st.c,super:m[1],presupuesto:+m[2],auto:false,adultos:+m[3],chicos:+m[4],vianda:m[5]==='1',noches:ids.length,dias:[...m[6].slice(1)].map(Number),gustos:[],tengo:num(m[7]).map(i=>Object.keys(ING)[i])},ids,fijos:[],ok:[],dia:+m[6][0],hecho:true})}
 async function copiar(t,bien){try{await navigator.clipboard.writeText(t);$('msg').textContent=bien}catch(e){$('msg').textContent='No se pudo copiar desde acá. Abrí la página en el navegador y probá de nuevo.'}setTimeout(()=>$('msg').textContent='',4000)}
@@ -299,5 +304,9 @@ function start(d){let g=limpiar(d);if(!g)try{g=limpiar(JSON.parse(localStorage.g
 addEventListener('hashchange',()=>{const l=deLink();if(l?.ids.length){foto();st=l;vista=0;history.replaceState({p:-1,v:0},'',location.pathname);pintar()}else if(!history.state)history.replaceState({p:st.paso,v:vista},'')});
 const h=window.claude?.hot;h?.snapshot?.(()=>st);h?.ready?h.ready(start):start(h?.data);
 if(WEB){$('link').hidden=false;const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);
- if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+ if('serviceWorker'in navigator){const S=navigator.serviceWorker,habia=!!S.controller;let reg;
+  addEventListener('load',()=>S.register('sw.js',{updateViaCache:'none'}).then(r=>reg=r).catch(()=>{}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg?.update().catch(()=>{})});
+  // hay versión nueva: se recarga sola y sigue donde estaba (si hay una ventana abierta, espera a que la cierren)
+  S.addEventListener('controllerchange',()=>{if(!habia||recarga)return;recarga=true;const d=$('dlg');if(d.open)d.addEventListener('close',()=>location.reload(),{once:true});else location.reload()})}}
 }</script></body></html>
