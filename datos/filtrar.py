@@ -60,8 +60,20 @@ R={
 'pan_frances':('un',r'^(pan )?baguett?e?\b',r'hummus|cebolla|cereal|gluten|tacc|mini|semill|integral|salvado|congel|relle|queso|jamon'),
 'pan_pancho':('un',r'^pan (para|de) (super ?)?panchos?',r'artesano|brio|tacc|gluten|integral|salvado'),
 'remolacha':('g',r'^remolachas?\b',r'cocid|cubos|organ|congel|rallad|color|frasco'),
+'ravioles':('g',r'^ravioles',r'carne|pollo|jamon|nuez|tacc|gluten|integral|cerdo|cordero|salmon|osobuco|x 1 un|deshid|seca'),
+'ricota':('g',r'^ricott?a\b',r'dulce|vegan|untable|postre'),
+'pan_hamburguesa':('un',r'^pan (para |de )?(papa para )?hamburguesas?',r'tacc|gluten|integral|salvado|mini|brio|artesano|queso|parmesano'),
+'palta':('un',r'^palta',r'congel|vela|plato|taza|bowl|snack|servillet|organ'),
+'aceitunas':('g',r'^aceitunas verdes',r'ajo|ahumad|picant|sabor|aliñ|condim|griega'),
+'pepino':('g',r'^pepinos?\b',r'organ|agridul|vinag|frasco|gourmet|lata|encurt|semil'),
+'brocoli':('g',r'^brocoli',r'organ|mix|tarta|medall|nugget|semil|salsa'),
+'repollo':('g',r'^repollo',r'organ|semil|bruse|chucrut'),
+'champinones':('g',r'^champignones',r'portobell|salsa|aceit|escab|relle'),
+'cheddar':('g',r'^queso cheddar',r'vegan|salsa|unta|dip|sabor|polvo|hebra'),
+'pionono':('un',r'^pionono',r'chocolate|relle|mini|tacc|dulce de'),
+'rapiditas':('un',r'(rapiditas|tortillas?).*(trigo|clasic|rapidit|bimbo|taco|burrito|wrap)|^rapiditas',r'papa|integral|tacc|gluten|maiz|nacho|arroz|huevo|sarten|salvado|verdura|snack|chips|mini|espinaca|kit|jamon'),
 }
-POR_KG={'chorizo','asado','vacio','matambre','remolacha','papa','batata','cebolla','zanahoria','tomate','zapallo','zapallito','morron','berenjena','lechuga','limon','picada','pollo','pata_muslo','suprema','bife','guiso','cerdo','merluza','queso_cremoso','jamon'}
+POR_KG={'pepino','brocoli','repollo','cheddar','chorizo','asado','vacio','matambre','remolacha','papa','batata','cebolla','zanahoria','tomate','zapallo','zapallito','morron','berenjena','lechuga','limon','picada','pollo','pata_muslo','suprema','bife','guiso','cerdo','merluza','queso_cremoso','jamon'}
 def tam(name,u):
     t=n(name).replace(',','.')
     if u=='un':
@@ -91,7 +103,7 @@ for s in SUP:
             else:
                 q=tam(name,u)
                 if k=='tapas_tarta':q=1. if (tam(name,'g') or 0)>=380 else None   # 1 envase = 1 tarta
-                if q is None and u=='un' and k in('ajo','acelga','prepizza','pan_frances'):q=1.
+                if q is None and u=='un' and k in('ajo','acelga','prepizza','pan_frances','palta','pionono'):q=1.
                 if q:c.append([q,p,name,0,link,cod,1])
         out[s][k]=c
 fin={s:{} for s in SUP};avis=[]

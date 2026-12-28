@@ -43,6 +43,7 @@ for(const s of S){const c={...base,super:s,clima:'calor',gustos:['clasico'],pres
   for(const m of['prote','verdura','fibra']){const q=Motor.planear({...c,meta:m},3);ok(pr(q,m)>pr(P,m),'prioridad '+m+' '+s);o.push(m,Math.round(pr(P,m))+'>'+Math.round(pr(q,m)))}
   {const q=Motor.planear({...c,meta:'nutri'},3).filter(i=>RECETAS[i].nutri).length;ok(q>=Math.min(2,Motor.posibles(c).filter(r=>r.nutri&&!Motor.pesada(r.id,c)).length),'nutricionistas '+s+' '+q);o.push('nutri',q)}
   {const q=Motor.planear({...c,meta:'petrona'},3).filter(i=>RECETAS[i].petrona).length;ok(q>=2,'petrona '+s+' '+q);o.push('petrona',q)}
+  for(const m of['parrilla','finde','pastas','bodegon']){const q=Motor.planear({...c,presupuesto:130000,meta:m},3).filter(i=>Motor.tema(i,m)).length;ok(q>=Math.min(4,Math.ceil(Motor.posibles(c).filter(r=>Motor.tema(r.id,m)&&!Motor.pesada(r.id,c)).length*.6)),'tema '+m+' '+s+' '+q);o.push(m,q)}
   const b=Motor.lista(Motor.planear({...c,meta:'plata'},3),c).total,a=Motor.lista(P,c).total;ok(b<a,'rinda '+s);o.push('plata',a+'>'+b);
   for(const[ad,ch,no]of[[1,0,5],[2,2,6],[10,8,7]]){const d={...c,adultos:ad,chicos:ch,noches:no},v=Motor.niveles(d);ok(v[0]<=v[1]&&v[1]<=v[2],'niveles');for(const m of v)ok(Motor.lista(Motor.planear({...d,presupuesto:m},4),d).total<=m,'nivel no alcanza '+s+m);o.push(v.join('/'))}
   console.log(...o)}

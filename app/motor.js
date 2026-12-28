@@ -35,7 +35,9 @@ function nutri(id){var g=RECETAS[id].ing,o={prote:0,fibra:0,verdura:0};for(var k
 // Lo que se prioriza: suma o resta según cuánto tiene la receta.
 // Un tercio de lo que sugieren por día las Guías Alimentarias argentinas en proteína (75 g) y fibra (25 g), y la mitad en verdura (400 g).
 var META={prote:[25,5],fibra:[8,1.2],verdura:[200,50]};
-function prioridad(id,c){if(c.meta==='nutri'||c.meta==='petrona')return RECETAS[id][c.meta]?5:0;var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
+var TEMAS=['parrilla','finde','pastas','bodegon'];
+function tema(id,m){return m==='nutri'||m==='petrona'?!!RECETAS[id][m]:TEMAS.indexOf(m)>=0&&RECETAS[id].tags.indexOf(m)>=0}
+function prioridad(id,c){if(c.meta==='nutri'||c.meta==='petrona'||TEMAS.indexOf(c.meta)>=0)return tema(id,c.meta)?c.meta==='pastas'?9:6:0;var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
 // Tres montos según los precios de hoy: lo justo, normal y con más carne.
 var mn=new Map();
 function niveles(c){var k=JSON.stringify([c.super,c.adultos,c.chicos,c.noches,c.vianda,c.horno,c.minutos,c.gustos,c.restr,c.alergia,c.dieta,c.noGusta,c.tengo,c.nunca,clima(c)]),r=mn.get(k);if(r)return r;
@@ -52,9 +54,11 @@ function gusto(id,c){var r=RECETAS[id],T=r.tags,k=clima(c),s=(c.fav||[]).indexOf
   if(k==='frio')s+=T.indexOf('frio')>=0?1.5:T.indexOf('calor')>=0?-4:0;
   return s+prioridad(id,c)}
 function plata(costo,c){return-(c.meta==='plata'?25:2)*costo/c.presupuesto-(costo>c.presupuesto?100+400*(costo/c.presupuesto-1):0)}
+// con el menú de pastas, la variedad se mide por el tipo de pasta y no por la base
+function base(r,c){return c.meta==='pastas'&&r.base==='pasta'?'pasta '+['ravioles','noquis','spaghetti','fideos'].filter(function(k){return k in r.ing})[0]:r.base}
 function puntaje(ids,c,costo){
   var s=plata(costo,c),pr={},ba={};
-  ids.forEach(function(id){var r=RECETAS[id];s+=gusto(id,c);pr[r.prot]=(pr[r.prot]||0)+1;ba[r.base]=(ba[r.base]||0)+1});
+  ids.forEach(function(id){var r=RECETAS[id];s+=gusto(id,c);pr[r.prot]=(pr[r.prot]||0)+1;var b=base(r,c);ba[b]=(ba[b]||0)+1});
   for(var a in pr)s-=2*Math.pow(pr[a]-1,2);
   for(var b in ba)s-=1.5*Math.pow(ba[b]-1,2);
   return s}
@@ -67,7 +71,7 @@ function planear(c,semilla,fijos){
   var N=Math.min(c.noches,P.length);if(!N)return null;fijos=fijos.slice(0,N).map(function(f){return pos[f]});
   var ks=[],ki={};
   var G=P.map(function(r){var o=[];for(var k in r.ing){if(c.tengo.indexOf(k)>=0)continue;if(!(k in ki)){ki[k]=ks.length;ks.push(k)}o.push(ki[k],r.ing[k]*p)}return o});
-  var pun=P.map(function(r){return gusto(r.id,c)+R()*2.5}),pr=indice(P.map(function(r){return r.prot})),ba=indice(P.map(function(r){return r.base}));
+  var pun=P.map(function(r){return gusto(r.id,c)+R()*2.5}),pr=indice(P.map(function(r){return r.prot})),ba=indice(P.map(function(r){return base(r,c)}));
   var K=ks.length,need=new Float64Array(K),cos=new Float64Array(K),d=new Float64Array(K),cp=new Int16Array(P.length+1),cb=new Int16Array(P.length+1);
   function precio(k,n){return n<1e-6?0:comprar(c.super,ks[k],n).total}
   for(var v=0;v<4||v<20&&best.total>c.presupuesto;v++){ // si no entra en la plata, sigue probando
@@ -119,4 +123,4 @@ function carrito(L,dominio,salvo){
   q.sort(function(a,b){return a[0]<b[0]?-1:1});
   return{url:q.length?'https://'+dominio+'/checkout/cart/add?'+q.map(function(a,i){return'sku='+a[0]+'&qty='+'0'.repeat(q.length-1-i)+a[1]+'&seller=1'}).join('&')+'&sc=1':'',n:q.length,sin:sin}}
 function comparar(ids,c){return Object.keys(PRECIOS.super).map(function(s){var l=lista(ids,c,s);return{s:s,total:l.total,faltan:l.faltan}})}
-return{nutri:nutri,niveles:niveles,clima:clima,pesada:pesada,kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();
+return{tema:tema,nutri:nutri,niveles:niveles,clima:clima,pesada:pesada,kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();

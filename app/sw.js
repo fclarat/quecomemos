@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono: abre al instante y funciona sin señal dentro del súper.
 const V='v1'; // el despliegue lo reemplaza por la huella de los archivos
-const F=['./','recetas.js','motor.js','precios.js','manifest.webmanifest','icono.svg','icono-192.png','petrona.jpg','escudero.jpg'];
+const F=['./','recetas.js','motor.js','precios.js','manifest.webmanifest','icono.svg','icono-192.png','m-parrilla.jpg','m-finde.jpg','m-pastas.jpg','m-bodegon.jpg','m-prote.jpg','m-verdura.jpg','m-nutri.jpg','m-plata.jpg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
