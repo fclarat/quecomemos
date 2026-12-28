@@ -30,7 +30,14 @@ function costos(ids,c,L){var p=porciones(c);L=L||lista(ids,c);
 // Calorías aproximadas de una porción de adulto.
 function kcal(id){var g=RECETAS[id].ing,t=0;for(var k in g)t+=g[k]*KCAL[k]/(ING[k][1]==='un'?1:100);return Math.round(t/10)*10}
 function rng(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function gusto(id,c){var s=(c.fav||[]).indexOf(id)>=0?4:0;RECETAS[id].tags.forEach(function(t){if(c.gustos.indexOf(t)>=0)s+=3});return s}
+// Clima: el que eligió la persona o, si no eligió, el del mes en Argentina.
+function clima(c){if(c.clima)return c.clima;var m=new Date().getMonth()+1;return m>=11||m<=3?'calor':m>=5&&m<=9?'frio':'templado'}
+// Guiso, polenta o sopa con calor: solo si pidieron olla.
+function pesada(id,c){var T=RECETAS[id].tags;return clima(c)==='calor'&&T.indexOf('frio')>=0&&!(T.indexOf('olla')>=0&&c.gustos.indexOf('olla')>=0)}
+function gusto(id,c){var r=RECETAS[id],T=r.tags,k=clima(c),s=(c.fav||[]).indexOf(id)>=0?4:0;T.forEach(function(t){if(c.gustos.indexOf(t)>=0)s+=3});
+  if(k==='calor')s+=pesada(id,c)?-15:T.indexOf('calor')>=0?1.5:r.eq==='horno'?-1.5:0; // con calor, menos horno
+  if(k==='frio')s+=T.indexOf('frio')>=0?1.5:T.indexOf('calor')>=0?-4:0;
+  return s}
 function plata(costo,c){return-2*costo/c.presupuesto-(costo>c.presupuesto?100+400*(costo/c.presupuesto-1):0)}
 function puntaje(ids,c,costo){
   var s=plata(costo,c),pr={},ba={};
@@ -99,4 +106,4 @@ function carrito(L,dominio,salvo){
   q.sort(function(a,b){return a[0]<b[0]?-1:1});
   return{url:q.length?'https://'+dominio+'/checkout/cart/add?'+q.map(function(a,i){return'sku='+a[0]+'&qty='+'0'.repeat(q.length-1-i)+a[1]+'&seller=1'}).join('&')+'&sc=1':'',n:q.length,sin:sin}}
 function comparar(ids,c){return Object.keys(PRECIOS.super).map(function(s){var l=lista(ids,c,s);return{s:s,total:l.total,faltan:l.faltan}})}
-return{kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();
+return{clima:clima,pesada:pesada,kcal:kcal,comprar:comprar,carrito:carrito,porciones:porciones,posibles:posibles,lista:lista,costos:costos,planear:planear,opciones:opciones,comparar:comparar,puntaje:puntaje}})();

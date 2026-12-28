@@ -29,6 +29,7 @@ body[data-v=plan] #wiz,body[data-v=wiz] #plan,[hidden]{display:none!important}
 @keyframes entra{from{transform:translateX(var(--de,36px));opacity:0}}
 .q h1:focus{outline:0}.q>div>p{font-size:18px;margin-top:10px;max-width:40ch}
 .q .chips{gap:10px;margin-top:10px}.q .chips button{min-height:52px;padding:8px 18px;font-size:17px}
+.q .chips .lk{flex:1 0 100%;border:0;background:none;padding:4px 0;min-height:44px;text-align:left;font-size:16px;color:#c31515;text-decoration:underline;text-underline-offset:4px}
 .q fieldset+fieldset,.q .cartel .chips+label{margin-top:22px;display:block}
 #pasos{display:grid;gap:16px}
 .nav{position:sticky;bottom:0;z-index:2;background:var(--k);color:#fff;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}
@@ -96,7 +97,7 @@ dialog{margin:auto 0 0}}
 <div id="wiz"><div class="cab"><div id="prog"></div></div><div id="qs">
 <section class="q" hidden><div><h1 tabindex="-1">¿Llego a fin de semana con esta plata?</h1><p>Contestá unas preguntas y te armo las cenas y la lista del súper con precios reales. Gratis y sin registrarte.</p></div><div class="cartel"><fieldset><legend>¿Cuántos comen?</legend><div id="pasos" style="margin-top:14px"></div></fieldset></div></section>
 <section class="q" hidden><div><h1 tabindex="-1">¿Alergias o alguna dieta?</h1><p>Saco las recetas que no van.</p></div><div class="cartel"><fieldset><legend>Alergias e intolerancias</legend><div class="chips" id="g_alergia"></div><p class="nota sob">Saca lo que suele o puede contenerlo. No alcanza para una alergia grave o celiaquía: revisá siempre el rótulo.</p></fieldset><fieldset><legend>¿Cómo comen?</legend><div class="chips" id="g_dieta"></div></fieldset></div></section>
-<section class="q" hidden><div><h1 tabindex="-1">¿Qué tienen ganas de comer?</h1><p>Elegí lo que quieras. Esas recetas van primero.</p></div><div class="cartel"><fieldset><legend>Esta semana</legend><div class="chips" id="g_gustos"></div></fieldset></div></section>
+<section class="q" hidden><div><h1 tabindex="-1">¿Qué tienen ganas de comer?</h1><p>Elegí lo que quieras. Esas recetas van primero.</p></div><div class="cartel"><fieldset><legend>Esta semana</legend><div class="chips" id="g_gustos"></div></fieldset><fieldset><legend>¿Cómo está el clima?</legend><div class="chips" id="g_clima"></div><p class="nota sob">Con calor evito guisos, polenta y sopas, salvo que elijas "De olla".</p></fieldset></div></section>
 <section class="q" hidden><div><h1 tabindex="-1">¿Algo que no les guste?</h1><p>Lo que marques no aparece en el menú.</p></div><div class="cartel"><fieldset><legend>No nos gusta</legend><div class="chips" id="g_noGusta"></div></fieldset><fieldset><legend>Tampoco comemos</legend><div class="chips" id="g_restr"></div></fieldset></div></section>
 <section class="q" hidden><div><h1 tabindex="-1">¿Qué días cocinan?</h1><p>Una cena por cada día marcado.</p></div><div class="cartel"><fieldset><legend>Días</legend><div class="chips" id="g_dias"></div></fieldset><fieldset><legend>En la cocina</legend><div class="chips" id="g_op"></div></fieldset></div></section>
 <section class="q" hidden><div><h1 tabindex="-1">¿Qué tenés ya en casa?</h1><p>No lo sumo a la compra.</p></div><div class="cartel"><fieldset><legend>Ya tengo</legend><div class="chips" id="g_tengo"></div></fieldset></div></section>
@@ -125,19 +126,20 @@ const $=i=>document.getElementById(i),SUP={carrefour:'Carrefour',dia:'DIA',jumbo
 const WEB=self===top&&!window.claude&&location.protocol.startsWith('http'); // página propia, no vista previa
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),miles=n=>Math.round(n).toLocaleString('es-AR'),pesos=n=>'$'+miles(n),corto=k=>ING[k][0].replace(' en lata o caja','').replace(' congelada','').replace('Filet de m','M').replace(' de girasol','').replace(' en cubos','');
 const nombres=L=>Object.fromEntries(L.map(k=>[k,corto(k)]));
-const OP={gustos:{clasico:'Clásicos de casa',chicos:'Que coman los chicos',rapida:'Rápido',liviana:'Liviano',olla:'De olla'},
+const OP={gustos:{clasico:'Bien argentino',chicos:'Que coman los chicos',rapida:'Rápido',liviana:'Liviano',olla:'De olla'},
 alergia:{gluten:'Gluten',lacteos:'Lácteos',huevo:'Huevo',pescado:'Pescado',mariscos:'Mariscos',soja:'Soja',frutos_secos:'Maní y frutos secos',sesamo:'Sésamo',mostaza:'Mostaza'},
 restr:{cerdo:'Cerdo',vaca:'Carne vacuna'},
 noGusta:nombres(['merluza','atun','lentejas','garbanzos','porotos','polenta','berenjena','zapallo','zapallito','acelga','espinaca','morron','batata','tomate','arvejas','choclo','cebolla','salchichas']),
 tengo:nombres(['aceite','harina','arroz','fideos','huevos','papa','cebolla','pan_rallado','queso_rallado','caldo'])};
+const CLIMA={calor:'Hace calor',templado:'Está templado',frio:'Hace frío'};
 const DIETA={'':'De todo',pescetariano:'Pescetariano',vegetariano:'Vegetariano',vegano:'Vegano'};let masIng=false;
-let st={c:{dieta:'',alergia:[],dias:[],super:'carrefour',presupuesto:60000,adultos:2,chicos:2,noches:6,vianda:false,horno:true,minutos:75,gustos:['clasico'],restr:[],noGusta:[],tengo:['aceite'],fav:[],nunca:[]},ids:null,fijos:[],ok:[],seed:3,dia:0,paso:0,hecho:false}; // paso: pregunta a la vista (-1 = el menú); hecho: ya contestó todo
+let st={c:{clima:'',dieta:'',alergia:[],dias:[],super:'carrefour',presupuesto:60000,adultos:2,chicos:2,noches:6,vianda:false,horno:true,minutos:75,gustos:['clasico'],restr:[],noGusta:[],tengo:['aceite'],fav:[],nunca:[]},ids:null,fijos:[],ok:[],seed:3,dia:0,paso:0,hecho:false}; // paso: pregunta a la vista (-1 = el menú); hecho: ya contestó todo
 let atras=[],dlg=null,vista=0; // vista: 0 menú, 1 lista, 2 otros súper, 3 respuestas
 const LIM={adultos:[1,10],chicos:[0,8],noches:[1,7]};
 // Lo guardado puede ser de otra versión o venir de un link: se acepta solo lo que se reconoce.
 function limpiar(d){if(!d||!d.c||!SUP[d.c.super]||!Array.isArray(d.ids))return null;const c={...st.c,...d.c};
  if(!d.c.alergia&&Array.isArray(d.c.restr)){c.alergia=d.c.restr;if(d.c.restr.includes('carne'))c.dieta='vegetariano'} // guardado antes de separar alergias y dieta
- if(!Object.hasOwn(DIETA,c.dieta))c.dieta='';c.dias=[...new Set(Array.isArray(c.dias)?c.dias:[])].filter(x=>Number.isInteger(x)&&x>=0&&x<7);if(c.dias.length)c.noches=c.dias.length;
+ if(!Object.hasOwn(DIETA,c.dieta))c.dieta='';if(!Object.hasOwn(CLIMA,c.clima))c.clima='';c.dias=[...new Set(Array.isArray(c.dias)?c.dias:[])].filter(x=>Number.isInteger(x)&&x>=0&&x<7);if(c.dias.length)c.noches=c.dias.length;
  for(const k in LIM)c[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],Math.round(+c[k])||LIM[k][0]));
  c.presupuesto=Math.min(99999999,Math.max(1000,Math.round(+c.presupuesto)||60000));
  for(const[k,v]of[['gustos',OP.gustos],['alergia',OP.alergia],['restr',OP.restr],['noGusta',ING],['tengo',ING]])c[k]=(Array.isArray(c[k])?c[k]:[]).filter(x=>Object.hasOwn(v,x));
@@ -160,13 +162,14 @@ function pintar(){const c=st.c;
  poner('pasos',[['adultos','Adultos'],['chicos','Chicos']].map(([k,t])=>`<div class="paso"><span>${t}</span><div><button id="${k}-" data-p="${k}" data-d="-1" aria-label="Menos ${t.toLowerCase()}">−</button><b>${c[k]}</b><button id="${k}+" data-p="${k}" data-d="1" aria-label="Más ${t.toLowerCase()}">+</button></div></div>`).join(''));
  poner('sup',Object.keys(SUP).map(s=>chip('s_'+s,SUP[s],c.super===s,`data-s="${s}"`)).join(''));
  poner('g_dieta',Object.entries(DIETA).map(([k,t])=>chip('d_'+k,t,c.dieta===k,`data-dieta="${k}"`)).join(''));
+ const KL=Motor.clima(c);poner('g_clima',Object.entries(CLIMA).map(([k,t])=>chip('c_'+k,t,KL===k,`data-clima="${k}"`)).join(''));
  const DD=diasDe();poner('g_dias',DIAS.map((t,i)=>chip('dia_'+i,t,DD.includes(i),`data-dia="${i}"`)).join(''));
- for(const g in OP){const extra=g==='tengo'||g==='noGusta'?nombres((g==='noGusta'&&masIng?Object.keys(ING):c[g]).filter(k=>!OP[g][k])):{};poner('g_'+g,Object.entries({...OP[g],...extra}).map(([k,t])=>chip(g+'_'+k,t,c[g].includes(k),`data-g="${g}" data-k="${k}"`,g==='alergia'||g==='restr'||g==='noGusta')).join('')+(g==='noGusta'?`<button id="mas" aria-expanded="${masIng}">${masIng?'Ver menos':'Ver todos los ingredientes'}</button>`:''))}
- poner('g_op',[['horno','Tengo horno',c.horno],['rapido','Hasta 35 minutos',c.minutos<75],['vianda','Que sobre para el almuerzo',c.vianda]].map(([k,t,v])=>chip('o_'+k,t,v,`data-o="${k}"`)).join('')+(c.nunca.length?`<button id="o_nunca" data-o="nunca">Volver a mostrar ${c.nunca.length} ocultas</button>`:''));
+ for(const g in OP){const extra=g==='tengo'||g==='noGusta'?nombres((g==='noGusta'&&masIng?Object.keys(ING):c[g]).filter(k=>!OP[g][k])):{};poner('g_'+g,Object.entries({...OP[g],...extra}).map(([k,t])=>chip(g+'_'+k,t,c[g].includes(k),`data-g="${g}" data-k="${k}"`,g==='alergia'||g==='restr'||g==='noGusta')).join('')+(g==='noGusta'?`<button id="mas" class="lk" aria-expanded="${masIng}">${masIng?'Ver menos ingredientes':'¿Falta algo? Ver todos los ingredientes'}</button>`:''))}
+ poner('g_op',[['horno','Tengo horno',c.horno],['rapido','Hasta 35 minutos',c.minutos<75],['vianda','Que sobre para el almuerzo',c.vianda]].map(([k,t,v])=>chip('o_'+k,t,v,`data-o="${k}"`)).join('')+(c.nunca.length?`<button id="o_nunca" class="lk" data-o="nunca">Volver a mostrar ${c.nunca.length} ocultas</button>`:''));
  const min=(L,f)=>L.map(k=>f(k).toLowerCase()).join(', '),may=s=>s&&s[0].toUpperCase()+s.slice(1),sup=SUP[c.super];
  const RESP=[['Comen',c.adultos+(c.adultos===1?' adulto':' adultos')+(c.chicos?' y '+c.chicos+(c.chicos===1?' chico':' chicos'):'')],
   ['Alergias y dieta',[c.alergia.length?'Sin '+min(c.alergia,k=>OP.alergia[k]):'Sin alergias',c.dieta?DIETA[c.dieta].toLowerCase():''].filter(Boolean).join(', ')],
-  ['Con ganas de',c.gustos.map((k,i)=>i?OP.gustos[k].toLowerCase():OP.gustos[k]).join(', ')||'Cualquier cosa'],
+  ['Con ganas de',c.gustos.map((k,i)=>i?OP.gustos[k].toLowerCase():OP.gustos[k]).concat(c.gustos.length?CLIMA[KL].toLowerCase():CLIMA[KL]).join(', ')],
   ['No les gusta',may([min(c.noGusta,corto),min(c.restr,k=>OP.restr[k])].filter(Boolean).join(', '))||'Comen de todo'],
   ['Cocinan',may([DD.length===7?'todos los días':DD.map(i=>DIAS[i].slice(0,3).toLowerCase()).join(', '),c.horno?'':'sin horno',c.minutos<75?'hasta 35 minutos':'',c.vianda?'con vianda':''].filter(Boolean).join(', '))],
   ['Ya tienen',may(min(c.tengo,corto))||'Nada'],['Plata y súper',pesos(c.presupuesto)+' en '+sup]];
@@ -181,7 +184,7 @@ function pintar(){const c=st.c;
  const van=Motor.posibles(c).map(r=>r.id),fuera=st.ids.filter(i=>!van.includes(i)); // pasa al abrir el menú de otra persona
  if(fuera.length)v=`Ojo: ${fuera.map(i=>RECETAS[i].nombre).join(', ')} no ${fuera.length===1?'va':'van'} con lo que contestaste (alergias, dieta o gustos). Tocá Armar otro menú para uno que sí. `+v;
  $('veredicto').textContent=v;
- const P=st.paso,wz=P>=0,hay=van.length;document.body.dataset.v=wz?'wiz':'plan';
+ const P=st.paso,wz=P>=0,hay=van.filter(i=>!Motor.pesada(i,c)).length||van.length;document.body.dataset.v=wz?'wiz':'plan';
  document.querySelectorAll('[data-vista]').forEach(e=>e.hidden=+e.dataset.vista!==vista);
  document.querySelectorAll('[data-ver]').forEach(e=>+e.dataset.ver===vista?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
  $('res').hidden=vista===3;$('otro').hidden=vista>0;$('prox').textContent=['Ver la lista del súper','Comparar con otros súper','Ver la lista en '+sup,'Ver el menú'][vista];
@@ -242,6 +245,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.nunca){foto();const id=+d.nunca;c.nunca.push(id);c.fav=c.fav.filter(x=>x!==id);const i=st.ids.indexOf(id);st.fijos=st.fijos.filter(x=>x!==id);
   if(i>=0){const o=Motor.opciones(st.ids,i,c)[0];if(o)st.ids[i]=o.id;else st.ids.splice(i,1)}$('dlg').close();pintar()}
  else if(d.p){const v=Math.min(LIM[d.p][1],Math.max(LIM[d.p][0],c[d.p]+ +d.d));if(v!==c[d.p]){foto();c[d.p]=v;armar()}}
+ else if(d.clima){if(d.clima!==Motor.clima(c)){foto();c.clima=d.clima;armar()}}
  else if('dieta'in d){if(d.dieta!==c.dieta){foto();c.dieta=d.dieta;armar()}}
  else if(d.dia){const D=diasDe();alternar(D,+d.dia);if(D.length){foto();c.dias=D;c.noches=D.length;armar()}}
  else if(b.id==='mas'){masIng=!masIng;pintar()}

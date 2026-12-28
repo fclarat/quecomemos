@@ -5,7 +5,7 @@ let mal=0;const ok=(c,m)=>{if(!c){mal++;if(mal<15)console.log('FALLA',m)}};
 const S=process.argv[2]?[process.argv[2]]:Object.keys(PRECIOS.super);
 for(const r of RECETAS)for(const k in r.ing)ok(ING[k],r.nombre+' '+k);
 for(const L of Object.values(CONTIENE))for(const k of L)ok(ING[k],'contiene '+k);
-const base={super:S[0],presupuesto:90000,adultos:2,chicos:2,noches:6,vianda:false,horno:true,minutos:75,gustos:[],restr:[],noGusta:[],tengo:['aceite']};
+const base={clima:'templado',super:S[0],presupuesto:90000,adultos:2,chicos:2,noches:6,vianda:false,horno:true,minutos:75,gustos:[],restr:[],noGusta:[],tengo:['aceite']};
 // compra contra fuerza bruta (hasta 10% de diferencia por combinar solo dos tamaños)
 for(const s of S)for(const k in PRECIOS.super[s])for(const n of[.4,1.7,3.2]){
   const L=PRECIOS.super[s][k],need=L[0][0]*n,b=Motor.comprar(s,k,need);
@@ -33,6 +33,10 @@ for(const s of S)for(const rs of[[],...T.map(x=>[x]),['gluten','lacteos'],['vege
   const nu=Motor.planear({...c,nunca:[p[0]]},7);ok(!nu||!nu.includes(p[0]),'nunca');
   ok(new Set(p).size===p.length,'repite');if(p.length<6)console.log('solo',p.length,'noches:',s,rs+'','horno',horno);
   for(const id of p){const r=RECETAS[id];for(const x of rs)for(const k in r.ing)ok(!CONTIENE[x].includes(k),x+' '+r.nombre);ok(horno||r.eq!=='horno','horno')}}
+// con calor: nada de guisos ni polenta mientras haya con qué reemplazarlos
+for(const s of S)for(const rs of[[],...T.map(x=>[x]),['vegetariano','gluten'],['vegano','gluten']]){const c={...base,super:s,restr:rs,clima:'calor',gustos:['clasico'],presupuesto:150000},p=Motor.planear(c,3)||[],h=Motor.posibles(c).filter(r=>!Motor.pesada(r.id,c)).length,f=p.filter(i=>Motor.pesada(i,c)).length;
+  ok(f<=Math.max(0,6-h),'pesada con calor '+s+' '+rs);if(h<6)console.log('pocas para el calor',s,rs+'',h)}
+ok(Motor.planear({...base,clima:'calor',gustos:['olla'],presupuesto:200000},3).some(i=>RECETAS[i].tags.includes('olla')),'olla pedida con calor');
 console.log('planes',n,'max ms',tmax);
 for(const s of S){const f=m=>{const c={...base,super:s,presupuesto:m};return Motor.lista(Motor.planear(c,3),c).total};
   const a=f(1000),b=f(90000);ok(b<=90000||a>90000,'se pasa del presupuesto '+s);

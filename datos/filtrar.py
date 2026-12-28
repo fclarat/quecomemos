@@ -52,8 +52,16 @@ R={
 'espinaca':('g',r'^espinacas?.*',r'tarta|crema|noquis|semil|polvo|atado|planta'),
 'lechuga':('g',r'^lechuga',r'semil|mix|gourmet|lavada'),
 'limon':('g',r'^limon(es)?\b',r'jugo|limpia|deterg|desod|jabon|licor|aroma|cello|mini'),
+'chorizo':('g',r'^chorizos?\b',r'bife|pollo|colorad|candelar|iberic|aleman|copet|light|vegan|riojan|cantimp|espan|cocid|wagyu|feta|seco|salami|picant|bombon|super'),
+'asado':('g',r'^asado (de|del|carnic)',r'cerdo|cordero|premium|americano|minutero|sabor|horno|rostiz|pollo|congel|vegan'),
+'vacio':('g',r'^vacio',r'cerdo|premium|wagyu|horno|cordero|congel|bolsa|especial'),
+'matambre':('g',r'^matambre',r'premium|casero|pizza|ensalada|cerdo|arroll|feta|pollo|relle'),
+'mayonesa':('g',r'^mayonesa',r'light|livian|pesto|ajo|ahumad|asado|sabor|vegan|oliva|picant|lima|limon|organ|veggie|huevo de|palta|cheddar|bacon'),
+'pan_frances':('un',r'^(pan )?baguett?e?\b',r'hummus|cebolla|cereal|gluten|tacc|mini|semill|integral|salvado|congel|relle|queso|jamon'),
+'pan_pancho':('un',r'^pan (para|de) (super ?)?panchos?',r'artesano|brio|tacc|gluten|integral|salvado'),
+'remolacha':('g',r'^remolachas?\b',r'cocid|cubos|organ|congel|rallad|color|frasco'),
 }
-POR_KG={'papa','batata','cebolla','zanahoria','tomate','zapallo','zapallito','morron','berenjena','lechuga','limon','picada','pollo','pata_muslo','suprema','bife','guiso','cerdo','merluza','queso_cremoso','jamon'}
+POR_KG={'chorizo','asado','vacio','matambre','remolacha','papa','batata','cebolla','zanahoria','tomate','zapallo','zapallito','morron','berenjena','lechuga','limon','picada','pollo','pata_muslo','suprema','bife','guiso','cerdo','merluza','queso_cremoso','jamon'}
 def tam(name,u):
     t=n(name).replace(',','.')
     if u=='un':
@@ -83,7 +91,7 @@ for s in SUP:
             else:
                 q=tam(name,u)
                 if k=='tapas_tarta':q=1. if (tam(name,'g') or 0)>=380 else None   # 1 envase = 1 tarta
-                if q is None and u=='un' and k in('ajo','acelga','prepizza'):q=1.
+                if q is None and u=='un' and k in('ajo','acelga','prepizza','pan_frances'):q=1.
                 if q:c.append([q,p,name,0,link,cod,1])
         out[s][k]=c
 fin={s:{} for s in SUP};avis=[]
