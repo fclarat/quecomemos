@@ -33,8 +33,9 @@ function kcal(id){var g=RECETAS[id].ing,t=0;for(var k in g)t+=g[k]*KCAL[k]/(ING[
 function nutri(id){var g=RECETAS[id].ing,o={prote:0,fibra:0,verdura:0};for(var k in g){var u=ING[k][1]==='un'?1:.01;o.prote+=g[k]*(PROT[k]||0)*u;o.fibra+=g[k]*(FIBRA[k]||0)*u;o.verdura+=g[k]*(VERDURA[k]||0)}
   for(k in o)o[k]=Math.round(o[k]);return o}
 // Lo que se prioriza: suma o resta según cuánto tiene la receta.
-var META={prote:[24,5],fibra:[6,1.2],verdura:[150,50]};
-function prioridad(id,c){var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
+// Un tercio de lo que sugieren por día las Guías Alimentarias argentinas en proteína (75 g) y fibra (25 g), y la mitad en verdura (400 g).
+var META={prote:[25,5],fibra:[8,1.2],verdura:[200,50]};
+function prioridad(id,c){if(c.meta==='nutri')return RECETAS[id].nutri?5:0;var m=META[c.meta];return m?Math.max(-3,Math.min(5,(nutri(id)[c.meta]-m[0])/m[1])):0}
 // Tres montos según los precios de hoy: lo justo, normal y con más carne.
 var mn=new Map();
 function niveles(c){var k=JSON.stringify([c.super,c.adultos,c.chicos,c.noches,c.vianda,c.horno,c.minutos,c.gustos,c.restr,c.alergia,c.dieta,c.noGusta,c.tengo,c.nunca,clima(c)]),r=mn.get(k);if(r)return r;
